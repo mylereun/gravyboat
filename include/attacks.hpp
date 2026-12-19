@@ -1,7 +1,10 @@
+#pragma once
+
 #include "types.hpp"
 #include <array>
 #include <cassert>
-#include <type_traits>
+#include <cstddef>
+#include <utility>
 
 // h1, g1... -> b1, a1 its flipped as MSB is on the left. LERF
 inline constexpr Bitboard FileA = 0x0101010101010101ULL; // 0 0 0 0 0 0 0 1
@@ -13,19 +16,25 @@ inline constexpr Bitboard NotFileGH = ~(FileH | (FileH >> 1)); // 0 0 1 1 1 1 1 
 
 // +9 +7 for white & -9 -7 for black
 inline constexpr Bitboard pawn_attacks_from(Color c, Square sq) noexcept {
-    if (!std::is_constant_evaluated()) {
-        assert(c != Color::Count);
+    if !consteval {
+        assert(c == Color::White || c == Color::Black);
     }
 
-    const Bitboard sqbb = 1ULL << to_index(sq);
+    const Bitboard sqbb = square_bb(sq);
 
-    return c == Color::White ? ((sqbb & NotFileH) << 9) | ((sqbb & NotFileA) << 7)
-                             : ((sqbb & NotFileA) >> 9) | ((sqbb & NotFileH) >> 7);
+    switch (c) {
+    case Color::White:
+        return ((sqbb & NotFileH) << 9) | ((sqbb & NotFileA) << 7);
+    case Color::Black:
+        return ((sqbb & NotFileA) >> 9) | ((sqbb & NotFileH) >> 7);
+    default:
+        std::unreachable();
+    }
 }
 
 // +17 +15 +10 +6 and the negatives
 inline constexpr Bitboard knight_attacks_from(Square sq) noexcept {
-    const Bitboard sqbb = 1ULL << to_index(sq);
+    const Bitboard sqbb = square_bb(sq);
 
     return ((sqbb & NotFileH) << 17) | ((sqbb & NotFileA) << 15) | ((sqbb & NotFileGH) << 10) |
            ((sqbb & NotFileAB) << 6) | ((sqbb & NotFileGH) >> 6) | ((sqbb & NotFileAB) >> 10) |
@@ -34,7 +43,7 @@ inline constexpr Bitboard knight_attacks_from(Square sq) noexcept {
 
 // +9 +8 +7 +1 and negatives
 inline constexpr Bitboard king_attacks_from(Square sq) noexcept {
-    const Bitboard sqbb = 1ULL << to_index(sq);
+    const Bitboard sqbb = square_bb(sq);
 
     return ((sqbb & NotFileH) << 9) | (sqbb << 8) | ((sqbb & NotFileA) << 7) | ((sqbb & NotFileH) << 1) |
            ((sqbb & NotFileA) >> 9) | (sqbb >> 8) | ((sqbb & NotFileH) >> 7) | ((sqbb & NotFileA) >> 1);
