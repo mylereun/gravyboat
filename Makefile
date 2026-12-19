@@ -1,10 +1,14 @@
-CXX      := g++
-CXXFLAGS := -std=c++20 -O3 -march=native -Wall -Wextra -Iinclude -MMD -MP
-TEST_FLAGS := -std=c++20 -Wall -Wextra -Wpedantic -g -Iinclude
+CXX        := g++
+CXXSTD     := -std=c++23
+COMMON_INC := -Iinclude
+WARN_FLAGS := -Wall -Wextra
 
-TARGET   := engine
-SRCS     := $(wildcard src/*.cpp)
-OBJS     := $(SRCS:.cpp=.o)
+CXXFLAGS   := $(CXXSTD) -O3 -march=native $(WARN_FLAGS) $(COMMON_INC) -MMD -MP
+TEST_FLAGS := $(CXXSTD) $(WARN_FLAGS) -Wpedantic -g $(COMMON_INC)
+
+TARGET     := engine
+SRCS       := $(wildcard src/*.cpp)
+OBJS       := $(SRCS:.cpp=.o)
 
 all: $(TARGET)
 
@@ -31,3 +35,4 @@ clean:
 .PHONY: all run test clean
 
 -include $(OBJS:.o=.d)
+
