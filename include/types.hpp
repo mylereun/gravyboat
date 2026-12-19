@@ -40,6 +40,20 @@ enum Square : int {
     SquareCount = 64
 };
 
+template <typename Enum>
+    requires std::is_enum_v<Enum>
+[[nodiscard]] constexpr std::size_t to_index(Enum value) noexcept {
+    return static_cast<std::size_t>(value);
+}
+
+[[nodiscard]] constexpr int file_of(Square sq) noexcept {
+    return to_index(sq) & 7; // x % 8
+}
+
+[[nodiscard]] constexpr int rank_of(Square sq) noexcept {
+    return to_index(sq) >> 3; // x / 8
+}
+
 [[nodiscard]] constexpr Square make_square(int file, int rank) noexcept {
     assert(file >= 0 && file < 8 && rank >= 0 && rank < 8);
     return static_cast<Square>(rank * 8 + file);
@@ -55,12 +69,6 @@ enum Square : int {
 
 [[nodiscard]] constexpr Square lsb(Bitboard bb) noexcept {
     return bb ? static_cast<Square>(std::countr_zero(bb)) : static_cast<Square>(-1);
-}
-
-template <typename Enum>
-    requires std::is_enum_v<Enum>
-[[nodiscard]] constexpr std::size_t to_index(Enum value) noexcept {
-    return static_cast<std::size_t>(value);
 }
 
 [[nodiscard]] constexpr Piece make_piece(Color c, PieceType pt) noexcept {
