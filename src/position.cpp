@@ -115,7 +115,7 @@ void Position::set_fen(std::string_view fen) {
     }
 
     if (iss >> ep_part && ep_part != "-") {
-        st->eqSquare = parse_square(ep_part);
+        st->epSquare = parse_square(ep_part);
     }
 
     std::string halfmove_part;

@@ -11,7 +11,7 @@ struct StateInfo {
     std::array<Bitboard, to_index(Color::Count)> pinned{};
     Piece capturedPiece = Piece::None;
     uint8_t castlingRights{};
-    Square eqSquare = NoSquare;
+    Square epSquare = NoSquare;
     uint8_t halfMoveClock{};
 };
 
