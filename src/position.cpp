@@ -162,6 +162,9 @@ bool Position::is_square_attacked(Square sq, Color by) const noexcept {
 }
 
 void Position::put_piece(Piece pc, Square sq) noexcept {
+    assert(pc != Piece::None);
+    assert(sq >= 0 && sq < SquareCount);
+
     const Bitboard bb = square_bb(sq);
     pieces[to_index(type_of(pc))] |= bb;
     colors[to_index(color_of(pc))] |= bb;
@@ -170,6 +173,8 @@ void Position::put_piece(Piece pc, Square sq) noexcept {
 
 void Position::remove_piece(Square sq) noexcept {
     const Piece pc = mailbox[to_index(sq)];
+    assert(pc != Piece::None && pc != Piece::Count);
+    [[assume(pc != Piece::None && pc != Piece::Count)]];
     const Bitboard bb = square_bb(sq);
     pieces[to_index(type_of(pc))] &= ~bb;
     colors[to_index(color_of(pc))] &= ~bb;
