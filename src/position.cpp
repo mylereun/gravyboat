@@ -1,4 +1,5 @@
 #include "position.hpp"
+#include "attacks.hpp"
 #include <cassert>
 #include <exception>
 #include <sstream>
@@ -126,4 +127,25 @@ void Position::set_fen(std::string_view fen) {
             st->halfMoveClock = 0;
         }
     }
+}
+
+Bitboard Position::attackers_to(Square sq, Bitboard occ) const noexcept {
+    const std::size_t s = to_index(sq);
+    const Bitboard bishops = pieces[to_index(PieceType::Bishop)] | pieces[to_index(PieceType::Queen)];
+    const Bitboard rooks = pieces[to_index(PieceType::Rook)] | pieces[to_index(PieceType::Queen)];
+
+    const Bitboard white_pawns = attacks::pawn[to_index(Color::Black)][s] &
+                                 pieces[to_index(PieceType::Pawn)] & colors[to_index(Color::White)];
+
+    const Bitboard black_pawns = attacks::pawn[to_index(Color::White)][s] &
+                                 pieces[to_index(PieceType::Pawn)] & colors[to_index(Color::Black)];
+
+    return white_pawns | black_pawns | (attacks::knight[s] & pieces[to_index(PieceType::Knight)]) |
+           (attacks::king[s] & pieces[to_index(PieceType::King)]) | (attacks::bishop(sq, occ) & bishops) |
+           (attacks::rook(sq, occ) & rooks);
+}
+
+bool Position::is_square_attacked(Square sq, Color by) const noexcept {
+    const Bitboard occ = colors[to_index(Color::White)] | colors[to_index(Color::Black)];
+    return (attackers_to(sq, occ) & colors[to_index(by)]) != 0ULL;
 }

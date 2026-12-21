@@ -38,6 +38,9 @@ struct Position {
     bool in_check() const {
         return st->checkers != 0;
     }
+
+    [[nodiscard]] Bitboard attackers_to(Square sq, Bitboard occ) const noexcept;
+    [[nodiscard]] bool is_square_attacked(Square sq, Color by) const noexcept;
 };
 
 inline constexpr bool is_lowercase_ascii(char c) noexcept {
