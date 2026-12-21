@@ -5,6 +5,7 @@ WARN_FLAGS := -Wall -Wextra
 
 CXXFLAGS   := $(CXXSTD) -O3 -march=native $(WARN_FLAGS) $(COMMON_INC) -MMD -MP
 TEST_FLAGS := $(CXXSTD) $(WARN_FLAGS) -Wpedantic -g $(COMMON_INC)
+PERFT_FLAGS := $(CXXSTD) -O2 $(WARN_FLAGS) -Wpedantic -g $(COMMON_INC)
 
 TARGET     := engine
 SRCS       := $(wildcard src/*.cpp)
@@ -25,9 +26,10 @@ test:
 	@mkdir -p build
 	$(CXX) $(TEST_FLAGS) tests/test_position.cpp src/position.cpp -o build/test_position
 	$(CXX) $(TEST_FLAGS) tests/test_attacks.cpp -o build/test_attacks
+	$(CXX) $(PERFT_FLAGS) tests/test_perft.cpp src/position.cpp src/movegen.cpp -o build/test_perft
 	./build/test_position
 	./build/test_attacks
-
+	./build/test_perft
 clean:
 	rm -f $(OBJS) $(OBJS:.o=.d) $(TARGET)
 	rm -rf build
