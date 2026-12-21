@@ -1,4 +1,4 @@
-#include "../include/position.hpp"
+#include "position.hpp"
 #include <cassert>
 #include <exception>
 #include <sstream>
