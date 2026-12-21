@@ -95,6 +95,90 @@ void test_king_attacks() {
     assert(pos.attackers_to(Square::D4, occ) == squares_bb({Square::E5, Square::E3}));
 }
 
+void check_roundtrip(const char* fen, Move m) {
+    Position pos;
+    pos.set_fen(fen);
+    const auto p = pos.pieces;
+    const auto c = pos.colors;
+    const auto mb = pos.mailbox;
+    const Color stm = pos.sideToMove;
+    const StateInfo before = *pos.st;
+
+    pos.make_move(m);
+    check_boards(pos);
+    pos.unmake_move(m);
+    check_boards(pos);
+
+    assert(pos.pieces == p);
+    assert(pos.colors == c);
+    assert(pos.mailbox == mb);
+    assert(pos.sideToMove == stm);
+    assert(pos.ply == 0);
+    assert(*pos.st == before);
+}
+
+void test_make_unmake() {
+    // normal capture
+    check_roundtrip("4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1", Move{.from = E4, .to = D5});
+
+    // double push sets the ep square
+    check_roundtrip(
+        "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", Move{.from = E2, .to = E4, .type = MoveType::DoublePush});
+    {
+        Position pos;
+        pos.set_fen("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1");
+        pos.make_move(Move{.from = E2, .to = E4, .type = MoveType::DoublePush});
+        assert(pos.st->epSquare == E3);
+        assert(pos.sideToMove == Color::Black);
+    }
+
+    // en passant
+    check_roundtrip(
+        "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", Move{.from = E5, .to = D6, .type = MoveType::EnPassant});
+    {
+        Position pos;
+        pos.set_fen("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1");
+        pos.make_move(Move{.from = E5, .to = D6, .type = MoveType::EnPassant});
+        assert(pos.mailbox[D5] == Piece::None);
+        assert(pos.mailbox[D6] == Piece::WhitePawn);
+    }
+
+    // castling
+    check_roundtrip(
+        "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", Move{.from = E1, .to = G1, .type = MoveType::Castling});
+    check_roundtrip(
+        "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1", Move{.from = E8, .to = C8, .type = MoveType::Castling});
+    {
+        Position pos;
+        pos.set_fen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+        pos.make_move(Move{.from = E1, .to = G1, .type = MoveType::Castling});
+        assert(pos.mailbox[G1] == Piece::WhiteKing);
+        assert(pos.mailbox[F1] == Piece::WhiteRook);
+        assert(pos.mailbox[H1] == Piece::None);
+        assert(pos.st->castlingRights == 12); // only k and q remain
+    }
+
+    // promotion with capture
+    check_roundtrip("1n2k3/P7/8/8/8/8/8/4K3 w - - 0 1",
+        Move{.from = A7, .to = B8, .type = MoveType::Promotion, .promotion = PieceType::Queen});
+    {
+        Position pos;
+        pos.set_fen("1n2k3/P7/8/8/8/8/8/4K3 w - - 0 1");
+        pos.make_move(Move{.from = A7, .to = B8, .type = MoveType::Promotion, .promotion = PieceType::Queen});
+        assert(pos.mailbox[B8] == Piece::WhiteQueen);
+        assert(pos.mailbox[A7] == Piece::None);
+    }
+
+    // check detection and rook move clearing a castling right
+    {
+        Position pos;
+        pos.set_fen("4k3/8/8/8/8/8/8/4K2R w K - 0 1");
+        pos.make_move(Move{.from = H1, .to = H8});
+        assert(pos.in_check());
+        assert(pos.st->castlingRights == 0);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -130,6 +214,7 @@ int main() {
     test_pawn_polarity_and_knights();
     test_sliding_blockers_and_xray_occ();
     test_king_attacks();
+    test_make_unmake();
 
     std::puts("all position tests passed");
 }

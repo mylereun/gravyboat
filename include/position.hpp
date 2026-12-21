@@ -13,6 +13,8 @@ struct StateInfo {
     uint8_t castlingRights{};
     Square epSquare = NoSquare;
     uint8_t halfMoveClock{};
+
+    friend bool operator==(const StateInfo&, const StateInfo&) = default;
 };
 
 struct Position {
@@ -38,6 +40,10 @@ struct Position {
     bool in_check() const {
         return st->checkers != 0;
     }
+    void put_piece(Piece pc, Square sq) noexcept;
+    void remove_piece(Square sq) noexcept;
+    void move_piece(Square from, Square to) noexcept;
+    void update_checkers() noexcept;
 
     [[nodiscard]] Bitboard attackers_to(Square sq, Bitboard occ) const noexcept;
     [[nodiscard]] bool is_square_attacked(Square sq, Color by) const noexcept;
