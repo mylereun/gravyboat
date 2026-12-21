@@ -47,10 +47,12 @@ template <typename Enum>
 }
 
 [[nodiscard]] constexpr int file_of(Square sq) noexcept {
+    assert(sq >= 0 && sq < SquareCount);
     return to_index(sq) & 7; // x % 8
 }
 
 [[nodiscard]] constexpr int rank_of(Square sq) noexcept {
+    assert(sq >= 0 && sq < SquareCount);
     return to_index(sq) >> 3; // x / 8
 }
 
