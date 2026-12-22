@@ -70,39 +70,39 @@ consteval bool check_symmetry() noexcept {
 }
 
 // rook attacks (empty board)
-static_assert(attacks::rook(Square::A1, 0ULL) ==
+static_assert(rook_attacks_slow(Square::A1, 0ULL) ==
               squares_bb({Square::A2, Square::A3, Square::A4, Square::A5, Square::A6, Square::A7, Square::A8,
                   Square::B1, Square::C1, Square::D1, Square::E1, Square::F1, Square::G1, Square::H1}));
-static_assert(std::popcount(attacks::rook(Square::E4, 0ULL)) == 14);
+static_assert(std::popcount(rook_attacks_slow(Square::E4, 0ULL)) == 14);
 
 // rook attacks (blockers: inclusive capture, no jumping)
-static_assert(attacks::rook(Square::E4, squares_bb({Square::E6, Square::B4})) ==
+static_assert(rook_attacks_slow(Square::E4, squares_bb({Square::E6, Square::B4})) ==
               squares_bb({Square::E5, Square::E6, Square::E3, Square::E2, Square::E1, Square::F4, Square::G4,
                   Square::H4, Square::D4, Square::C4, Square::B4}));
 
 // bishop attacks (empty board)
-static_assert(attacks::bishop(Square::A1, 0ULL) == squares_bb({Square::B2, Square::C3, Square::D4, Square::E5,
+static_assert(bishop_attacks_slow(Square::A1, 0ULL) == squares_bb({Square::B2, Square::C3, Square::D4, Square::E5,
                                                        Square::F6, Square::G7, Square::H8}));
-static_assert(std::popcount(attacks::bishop(Square::E4, 0ULL)) == 13);
+static_assert(std::popcount(bishop_attacks_slow(Square::E4, 0ULL)) == 13);
 
 // bishop attacks (blockers & no file-wrapping)
-static_assert(attacks::bishop(Square::E4, squares_bb({Square::G6, Square::C2})) ==
+static_assert(bishop_attacks_slow(Square::E4, squares_bb({Square::G6, Square::C2})) ==
               squares_bb({Square::F5, Square::G6, Square::D5, Square::C6, Square::B7, Square::A8, Square::F3,
                   Square::G2, Square::H1, Square::D3, Square::C2}));
 
 // queen attacks (union of rook & bishop + occupancy consistency)
-static_assert(attacks::queen(Square::E4, 0ULL) ==
-              (attacks::rook(Square::E4, 0ULL) | attacks::bishop(Square::E4, 0ULL)));
-static_assert(std::popcount(attacks::queen(Square::E4, 0ULL)) == 27);
+static_assert(queen_attacks_slow(Square::E4, 0ULL) ==
+              (rook_attacks_slow(Square::E4, 0ULL) | bishop_attacks_slow(Square::E4, 0ULL)));
+static_assert(std::popcount(queen_attacks_slow(Square::E4, 0ULL)) == 27);
 
 // sliding symmetry & queen invariant across all 64 squares on an empty board
 consteval bool check_sliding_invariants() noexcept {
     for (std::size_t a = 0; a < 64; ++a) {
         const auto sq_a = static_cast<Square>(a);
         const Bitboard bb_a = 1ULL << a;
-        const Bitboard rook_a = attacks::rook(sq_a, 0ULL);
-        const Bitboard bishop_a = attacks::bishop(sq_a, 0ULL);
-        const Bitboard queen_a = attacks::queen(sq_a, 0ULL);
+        const Bitboard rook_a = rook_attacks_slow(sq_a, 0ULL);
+        const Bitboard bishop_a = bishop_attacks_slow(sq_a, 0ULL);
+        const Bitboard queen_a = queen_attacks_slow(sq_a, 0ULL);
 
         if (queen_a != (rook_a | bishop_a)) {
             return false;
@@ -116,13 +116,13 @@ consteval bool check_sliding_invariants() noexcept {
             const Bitboard bb_b = 1ULL << b;
 
             const bool rook_ab = (rook_a & bb_b) != 0ULL;
-            const bool rook_ba = (attacks::rook(sq_b, 0ULL) & bb_a) != 0ULL;
+            const bool rook_ba = (rook_attacks_slow(sq_b, 0ULL) & bb_a) != 0ULL;
             if (rook_ab != rook_ba) {
                 return false;
             }
 
             const bool bishop_ab = (bishop_a & bb_b) != 0ULL;
-            const bool bishop_ba = (attacks::bishop(sq_b, 0ULL) & bb_a) != 0ULL;
+            const bool bishop_ba = (bishop_attacks_slow(sq_b, 0ULL) & bb_a) != 0ULL;
             if (bishop_ab != bishop_ba) {
                 return false;
             }
