@@ -27,9 +27,12 @@ test:
 	$(CXX) $(TEST_FLAGS) tests/test_position.cpp src/position.cpp -o build/test_position
 	$(CXX) $(TEST_FLAGS) tests/test_attacks.cpp -o build/test_attacks
 	$(CXX) $(PERFT_FLAGS) tests/test_perft.cpp src/position.cpp src/movegen.cpp -o build/test_perft
+	$(CXX) $(TEST_FLAGS) tests/test_magics.cpp -o build/test_magics
 	./build/test_position
 	./build/test_attacks
 	./build/test_perft
+	./build/test_magics
+
 clean:
 	rm -f $(OBJS) $(OBJS:.o=.d) $(TARGET)
 	rm -rf build
